@@ -695,6 +695,7 @@ service vendor.power_off_alarm /vendor/bin/power_off_alarm
     class core
     user system
     group system
+    capabilities WAKE_ALARM
     disabled
     oneshot
 
