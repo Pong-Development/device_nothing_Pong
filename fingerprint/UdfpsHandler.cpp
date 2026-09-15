@@ -28,18 +28,15 @@ UdfpsHandler::~UdfpsHandler() {
     mThread.join();
 }
 
-void UdfpsHandler::onUiReady(bool waitForIllumination) {
+void UdfpsHandler::onUiReady(bool screenOff) {
     std::lock_guard<std::mutex> lock(mMutex);
     if (mFingerDown) return;
 
     mFingerDown = true;
     ++mRequestId;
-    if (waitForIllumination) {
-        mPending = true;
-        mCondition.notify_all();
-    } else {
-        mSetFingerDown(true);
-    }
+    mScreenOff = screenOff;
+    mPending = true;
+    mCondition.notify_all();
 }
 
 void UdfpsHandler::onFingerUp() {
@@ -57,26 +54,27 @@ void UdfpsHandler::run() {
         mCondition.wait(lock, [this] { return mStopped || mPending; });
         if (mStopped) break;
 
-        const auto deadline = std::chrono::steady_clock::now() + 500ms;
+        const bool screenOff = mScreenOff;
+        const auto deadline = std::chrono::steady_clock::now() + (screenOff ? 500ms : 100ms);
         const auto requestId = mRequestId;
         while (!mStopped && mPending && requestId == mRequestId) {
             int ready = 0;
             std::ifstream state(mReadyPath);
-            if (!(state >> ready)) {
-                ALOGE("Unable to read FOD illumination state from %s", mReadyPath.c_str());
-                mPending = false;
-                break;
-            }
+            const bool readable = static_cast<bool>(state >> ready);
 
-            if (ready == 1) {
+            if (readable && ready == 1) {
                 mPending = false;
                 mSetFingerDown(true);
                 break;
             }
 
-            if (std::chrono::steady_clock::now() >= deadline) {
-                ALOGW("Timed out waiting for FOD illumination");
+            if (!readable || std::chrono::steady_clock::now() >= deadline) {
+                ALOGW("%s FOD illumination state from %s",
+                      readable ? "Timed out waiting for" : "Unable to read", mReadyPath.c_str());
                 mPending = false;
+                // The panel never reports FOD illumination when the backlight is already at HBM
+                // level, so a lit screen has to be captured anyway.
+                if (!screenOff) mSetFingerDown(true);
                 break;
             }
 

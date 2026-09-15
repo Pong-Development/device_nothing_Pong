@@ -18,7 +18,7 @@ public:
     UdfpsHandler(std::string readyPath, std::function<void(bool)> setFingerDown);
     ~UdfpsHandler();
 
-    void onUiReady(bool waitForIllumination);
+    void onUiReady(bool screenOff);
     void onFingerUp();
 
 private:
@@ -31,6 +31,7 @@ private:
     bool mStopped = false;
     bool mFingerDown = false;
     bool mPending = false;
+    bool mScreenOff = false;
     uint64_t mRequestId = 0;
     std::thread mThread;
 };
