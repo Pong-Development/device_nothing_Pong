@@ -418,6 +418,8 @@ void Session::notify(const fingerprint_msg_t* msg) {
                 mCb->onAuthenticationFailed();
                 mLockoutTracker.addFailedAttempt();
                 checkSensorLockout();
+                mUdfpsHandler.onFingerUp();
+                setFodHbm(false);
             }
         } break;
         case FINGERPRINT_TEMPLATE_ENUMERATING: {
