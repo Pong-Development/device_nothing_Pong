@@ -57,8 +57,7 @@ ndk::ScopedAStatus Session::generateChallenge() {
 
 ndk::ScopedAStatus Session::revokeChallenge(int64_t challenge) {
     ALOGI("revokeChallenge: %ld", challenge);
-    mUdfpsHandler.onFingerUp();
-    setFodHbm(false);
+    onFingerUp();
     mDevice->post_enroll(mDevice);
     mCb->onChallengeRevoked(challenge);
 
@@ -76,8 +75,6 @@ ndk::ScopedAStatus Session::enroll(const HardwareAuthToken& hat,
     if (error) {
         ALOGE("enroll failed: %d", error);
         mCb->onError(Error::UNABLE_TO_PROCESS, error);
-    } else {
-	setFodHbm(true);
     }
 
     *out = SharedRefBase::make<CancellationSignal>(this);
@@ -92,8 +89,6 @@ ndk::ScopedAStatus Session::authenticate(int64_t operationId,
     if (error) {
         ALOGE("authenticate failed: %d", error);
         mCb->onError(Error::UNABLE_TO_PROCESS, error);
-    } else {
-	setFodHbm(true);
     }
 
     *out = SharedRefBase::make<CancellationSignal>(this);
@@ -161,6 +156,7 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int3
                                           float major) {
     ALOGI("onPointerDown: x=%d, y=%d, minor=%f, major=%f", x, y, minor, major);
     mIsAod = false;
+    setFodHbm(true);
 
     return ndk::ScopedAStatus::ok();
 }
@@ -168,7 +164,7 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int3
 ndk::ScopedAStatus Session::onPointerUp(int32_t /*pointerId*/) {
     ALOGI("onPointerUp");
 
-    mUdfpsHandler.onFingerUp();
+    onFingerUp();
 
     return ndk::ScopedAStatus::ok();
 }
@@ -224,8 +220,7 @@ ndk::ScopedAStatus Session::setIgnoreDisplayTouches(bool /*shouldIgnore*/) {
 ndk::ScopedAStatus Session::cancel() {
     ALOGI("cancel");
 
-    mUdfpsHandler.onFingerUp();
-    setFodHbm(false);
+    onFingerUp();
 
     int ret = mDevice->cancel(mDevice);
 
@@ -240,8 +235,7 @@ ndk::ScopedAStatus Session::cancel() {
 
 ndk::ScopedAStatus Session::close() {
     ALOGI("close");
-    mUdfpsHandler.onFingerUp();
-    setFodHbm(false);
+    onFingerUp();
     mClosed = true;
     mCb->onSessionClosed();
     AIBinder_DeathRecipient_delete(mDeathRecipient);
@@ -316,13 +310,13 @@ AcquiredInfo Session::VendorAcquiredFilter(int32_t info, int32_t* vendorCode) {
     return AcquiredInfo::INSUFFICIENT;
 }
 
+void Session::onFingerUp() {
+    mUdfpsHandler.onFingerUp();
+    setFodHbm(false);
+}
+
 bool Session::checkSensorLockout() {
     LockoutMode lockoutMode = mLockoutTracker.getMode();
-
-    if (lockoutMode != LockoutMode::NONE) {
-	mUdfpsHandler.onFingerUp();
-	setFodHbm(false);
-    }
 
     if (lockoutMode == LockoutMode::PERMANENT) {
         ALOGE("Fail: lockout permanent");
@@ -372,6 +366,7 @@ void Session::notify(const fingerprint_msg_t* msg) {
             Error result = VendorErrorFilter(msg->data.error, &vendorCode);
             ALOGD("onError(%hhd, %d)", result, vendorCode);
             mCb->onError(result, vendorCode);
+            onFingerUp();
         } break;
         case FINGERPRINT_ACQUIRED: {
             int32_t vendorCode = 0;
@@ -391,8 +386,7 @@ void Session::notify(const fingerprint_msg_t* msg) {
             mCb->onEnrollmentProgress(msg->data.enroll.finger.fid,
                                       msg->data.enroll.samples_remaining);
             if (msg->data.enroll.samples_remaining == 0) {
-                mUdfpsHandler.onFingerUp();
-                setFodHbm(false);
+                onFingerUp();
             }
         } break;
         case FINGERPRINT_TEMPLATE_REMOVED: {
@@ -412,14 +406,12 @@ void Session::notify(const fingerprint_msg_t* msg) {
 
                 mCb->onAuthenticationSucceeded(msg->data.authenticated.finger.fid, authToken);
                 mLockoutTracker.reset(true);
-                mUdfpsHandler.onFingerUp();
-                setFodHbm(false);
+                onFingerUp();
             } else {
                 mCb->onAuthenticationFailed();
                 mLockoutTracker.addFailedAttempt();
                 checkSensorLockout();
-                mUdfpsHandler.onFingerUp();
-                setFodHbm(false);
+                onFingerUp();
             }
         } break;
         case FINGERPRINT_TEMPLATE_ENUMERATING: {
