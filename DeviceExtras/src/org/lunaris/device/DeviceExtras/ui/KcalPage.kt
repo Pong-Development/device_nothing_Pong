@@ -159,7 +159,7 @@ internal fun KcalPage(state: KcalState, model: KcalViewModel, back: () -> Unit) 
 @Composable
 private fun KcalPreview() {
     val description = stringResource(R.string.kcal_preview_description)
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceBright,
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Surface(shape = RoundedCornerShape(12.dp)) {
@@ -201,7 +201,7 @@ private fun KcalChannelCard(
         if (last || active) 28.dp else 8.dp, motion.fastSpatialSpec(), label = "kcalBottomCorner",
     )
     val container by animateColorAsState(
-        if (active) scheme.surfaceContainerHighest else scheme.surfaceContainerHigh,
+        if (active) scheme.surfaceContainerHighest else scheme.surfaceBright,
         motion.fastEffectsSpec(), label = "kcalContainer",
     )
     val foreground by animateColorAsState(

@@ -97,7 +97,7 @@ internal fun ExtrasListItem(
     val scheme = MaterialTheme.colorScheme
     val alpha = if (enabled) 1f else 0.38f
     val container by animateColorAsState(
-        if (selected) scheme.secondaryContainer else scheme.surfaceContainerHigh,
+        if (selected) scheme.secondaryContainer else scheme.surfaceBright,
         motion.fastEffectsSpec(), label = "listContainer",
     )
     val foreground by animateColorAsState(
@@ -168,15 +168,15 @@ internal fun ExtrasScaffold(
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.surface,
-        scrolledContainerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
+        scrolledContainerColor = MaterialTheme.colorScheme.background,
     )
     val navigation: @Composable () -> Unit = {
         FilledTonalIconButton(
             onClick = touchAction(onBack),
             shapes = IconButtonDefaults.shapes(),
             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.surfaceBright,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             modifier = Modifier.padding(start = 12.dp).size(48.dp),
@@ -186,7 +186,7 @@ internal fun ExtrasScaffold(
     }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TwoRowsTopAppBar(
@@ -259,10 +259,11 @@ internal fun SectionHeading(
 
 @Composable
 internal fun SettingIcon(@DrawableRes icon: Int, enabled: Boolean = true) {
+    val alpha = if (enabled) 1f else 0.38f
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (enabled) 1f else 0.38f),
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = if (enabled) 1f else 0.38f),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f * alpha),
+        contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
         modifier = Modifier.size(32.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -293,6 +294,14 @@ internal fun SwitchCard(
         trailingContent = {
             Switch(
                 checked = checked, enabled = enabled, onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.primary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                    checkedIconColor = MaterialTheme.colorScheme.onPrimary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    uncheckedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
                 thumbContent = {
                     Crossfade(checked, animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                         label = "switchIcon") { active ->

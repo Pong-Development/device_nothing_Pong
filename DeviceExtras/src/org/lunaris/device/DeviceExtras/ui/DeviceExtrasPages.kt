@@ -86,8 +86,8 @@ internal fun ThermalAppsPage(state: DeviceExtrasState, model: DeviceExtrasViewMo
                         }
                     },
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
                         focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                         unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                     ),
@@ -268,7 +268,7 @@ private fun ThresholdCard(
     val motion = MaterialTheme.motionScheme
     val alpha = if (enabled) 1f else 0.38f
     val temperatureDescription = stringResource(R.string.device_integer_temperature, draft.roundToInt())
-    Surface(shape = groupedShape(first, last), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = groupedShape(first, last), color = MaterialTheme.colorScheme.surfaceBright) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,

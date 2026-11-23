@@ -178,7 +178,7 @@ private fun DeviceExtrasHome(
                         }
                         Surface(
                             shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            color = MaterialTheme.colorScheme.surfaceBright,
                         ) {
                             Column {
                                 SwitchCard(
