@@ -12,6 +12,10 @@ ro.audio.monitorRotation=true
 # GMS
 ro.opa.eligible_device=true
 
+# RKP
+remote_provisioning.enable_rkpd=true
+remote_provisioning.hostname=remoteprovisioning.googleapis.com
+
 # Disable Skia tracing by default
 debug.hwui.skia_atrace_enabled=false
 
