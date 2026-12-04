@@ -133,6 +133,24 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.-->
         <boolean name="hide_ims_apn_bool" value="true" />
         <!-- AOSPA Edit: Enable LTE+ icon globally -->
         <boolean name="hide_lte_plus_data_icon_bool" value="false" />
+        <int-array name="5g_nr_ssrsrp_thresholds_int_array" num="4">
+            <item value="-119"/>
+            <item value="-113"/>
+            <item value="-105"/>
+            <item value="-97"/>
+        </int-array>
+        <int-array name="lte_rsrp_thresholds_int_array" num="4">
+            <item value="-126"/>
+            <item value="-118"/>
+            <item value="-110"/>
+            <item value="-97"/>
+        </int-array>
+        <int-array name="wcdma_rscp_thresholds_int_array" num="4">
+            <item value="-112"/>
+            <item value="-107"/>
+            <item value="-97"/>
+            <item value="-91"/>
+        </int-array>
     </carrier_config>
 
     <carrier_config mcc="001" mnc="01">
