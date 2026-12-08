@@ -1,3 +1,7 @@
+on boot
+    chown system system /sys/devices/platform/goodix_ts.0/gesture/fod_en
+    chown system system /sys/devices/platform/goodix_ts.0/gesture/single_en
+
 service vendor.sensors-hal-2-1-multihal /vendor/bin/hw/android.hardware.sensors@2.1-service.nt-multihal
     class hal
     user system
