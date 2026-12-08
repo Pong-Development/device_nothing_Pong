@@ -47,6 +47,9 @@
 # LEDs
 /sys/devices/platform/soc/994000.i2c/i2c-0/0-003a/leds/led_strips(/.*)?                            u:object_r:sysfs_leds:s0
 
+# Touch
+/vendor/bin/hw/vendor\.lineage\.touch-service\.nt\.pong                                           u:object_r:hal_nt_touch_aidl_exec:s0
+
 # UFS Devices
 /dev/block/platform/soc/1d84000.ufshc/by-name/vbmeta_vendor_[ab]                    u:object_r:vendor_custom_ab_block_device:s0
 

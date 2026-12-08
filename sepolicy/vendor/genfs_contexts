@@ -23,6 +23,9 @@ genfscon sysfs /class/kgsl/kgsl-3d0/devfreq/cur_freq                            
 # OTG Switch
 genfscon proc /charger/nt_otg_enable																				u:object_r:proc_charger:s0
 
+# Touch
+genfscon sysfs /devices/platform/goodix_ts.0/game_mode              u:object_r:vendor_sysfs_touch:s0
+
 # Vibrator
 genfscon sysfs /devices/platform/soc/88c000.i2c/i2c-3/3-005a/leds/aw_vibrator   u:object_r:sysfs_vibrator:s0
 

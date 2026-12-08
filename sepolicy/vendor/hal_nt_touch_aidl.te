@@ -1,0 +1,9 @@
+type hal_nt_touch_aidl, domain;
+binder_use(hal_nt_touch_aidl)
+
+hal_server_domain(hal_nt_touch_aidl, hal_lineage_touch)
+
+type hal_nt_touch_aidl_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(hal_nt_touch_aidl)
+
+rw_dir_file(hal_nt_touch_aidl, vendor_sysfs_touch)

@@ -1,0 +1,7 @@
+on boot
+    chown system system /sys/devices/platform/goodix_ts.0/game_mode
+
+service vendor.touch-hal /vendor/bin/hw/vendor.lineage.touch-service.nt.pong
+    class hal
+    user system
+    group system
