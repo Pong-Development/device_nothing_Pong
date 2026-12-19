@@ -27,6 +27,7 @@ namespace hardware {
 namespace biometrics {
 namespace fingerprint {
 
+void setFodHbm(bool status);
 void onClientDeath(void* cookie);
 
 class Session : public BnSession {
