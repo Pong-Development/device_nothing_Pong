@@ -43,6 +43,7 @@ Fingerprint::Fingerprint()
       mSensorType(FingerprintSensorType::UNKNOWN) {
 
     sInstance = this; // keep track of the most recent instance
+    setFodHbm(false);
 
     mDevice = openHal();
     if (!mDevice) {

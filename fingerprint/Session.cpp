@@ -41,6 +41,7 @@ Session::Session(fingerprint_device_t* device, int32_t userId,
               mUdfpsHandler(FOD_UI_READY_PATH, [device](bool down) {
                   device->goodixExtCmd(device, down ? 1 : 0, 0);
               }) {
+    setFodHbm(false);
     mDeathRecipient = AIBinder_DeathRecipient_new(onClientDeath);
 
     std::string path = ::android::base::StringPrintf("/data/vendor_de/%d/fpdata/", mUserId);
