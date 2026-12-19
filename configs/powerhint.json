@@ -760,6 +760,126 @@
       "Node": "GPUMaxFreq",
       "Duration": 0,
       "Value": "710000000"
+    },
+    {
+      "PowerHint": "COLD_LAUNCH",
+      "Node": "CPULittleClusterMinFreq",
+      "Duration": 3000,
+      "Value": "1555200"
+    },
+    {
+      "PowerHint": "COLD_LAUNCH",
+      "Node": "CPUBigClusterMinFreq",
+      "Duration": 3000,
+      "Value": "1555200"
+    },
+    {
+      "PowerHint": "COLD_LAUNCH",
+      "Node": "CPUBigPlusClusterMinFreq",
+      "Duration": 3000,
+      "Value": "1536000"
+    },
+    {
+      "PowerHint": "COLD_LAUNCH",
+      "Node": "UclampTAMin",
+      "Duration": 3000,
+      "Value": "60"
+    },
+    {
+      "PowerHint": "COLD_LAUNCH",
+      "Node": "UclampTALatency",
+      "Duration": 3000,
+      "Value": "1"
+    },
+    {
+      "PowerHint": "COLD_LAUNCH",
+      "Node": "L3MinFreq",
+      "Duration": 3000,
+      "Value": "1708800"
+    },
+    {
+      "PowerHint": "FLING",
+      "Node": "CPULittleClusterMinFreq",
+      "Duration": 1000,
+      "Value": "1324800"
+    },
+    {
+      "PowerHint": "FLING",
+      "Node": "CPUBigClusterMinFreq",
+      "Duration": 1000,
+      "Value": "1324800"
+    },
+    {
+      "PowerHint": "FLING",
+      "Node": "UclampTAMin",
+      "Duration": 1000,
+      "Value": "40"
+    },
+    {
+      "PowerHint": "FLING",
+      "Node": "GPUMinFreq",
+      "Duration": 1000,
+      "Value": "285000000"
+    },
+    {
+      "PowerHint": "FLING",
+      "Node": "L3MinFreq",
+      "Duration": 1000,
+      "Value": "1171200"
+    },
+    {
+      "PowerHint": "INSTALL",
+      "Node": "CPULittleClusterMinFreq",
+      "Duration": 10000,
+      "Value": "1324800"
+    },
+    {
+      "PowerHint": "INSTALL",
+      "Node": "CPUBigClusterMinFreq",
+      "Duration": 10000,
+      "Value": "1555200"
+    },
+    {
+      "PowerHint": "INSTALL",
+      "Node": "CPUBigPlusClusterMinFreq",
+      "Duration": 10000,
+      "Value": "1286400"
+    },
+    {
+      "PowerHint": "INSTALL",
+      "Node": "CPUBWMinFreq",
+      "Duration": 10000,
+      "Value": "1555000"
+    },
+    {
+      "PowerHint": "INSTALL",
+      "Node": "LLCCBWMinFreq",
+      "Duration": 10000,
+      "Value": "600000"
+    },
+    {
+      "PowerHint": "IME_OPEN",
+      "Node": "CPULittleClusterMinFreq",
+      "Duration": 500,
+      "Value": "1324800"
+    },
+    {
+      "PowerHint": "IME_OPEN",
+      "Node": "CPUBigClusterMinFreq",
+      "Duration": 500,
+      "Value": "1324800"
+    },
+    {
+      "PowerHint": "IME_OPEN",
+      "Node": "UclampTAMin",
+      "Duration": 500,
+      "Value": "40"
+    },
+    {
+      "PowerHint": "IME_OPEN",
+      "Node": "GPUMinFreq",
+      "Duration": 500,
+      "Value": "285000000"
     }
   ]
 }
