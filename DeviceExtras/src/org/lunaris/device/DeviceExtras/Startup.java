@@ -30,10 +30,19 @@ public class Startup extends BroadcastReceiver {
 
     @Override
     public void onReceive(final Context context, final Intent bootintent) {
+        final String action = bootintent != null ? bootintent.getAction() : null;
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean enabled = sharedPrefs.getBoolean(DeviceExtras.KEY_OTG_SWITCH, false);
-        if (OTGModeSwitch.isSupported() && enabled) {
-            OTGModeSwitch.setEnabled(context, true);
+
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            boolean enabled = sharedPrefs.getBoolean(DeviceExtras.KEY_OTG_SWITCH, false);
+            if (OTGModeSwitch.isSupported() && enabled) {
+                OTGModeSwitch.setEnabled(context, true);
+            }
+            return;
+        }
+
+        if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
+            return;
         }
 
         boolean thermalEnabled = sharedPrefs.getBoolean(DeviceExtras.KEY_THERMAL_LIMITER, false);
