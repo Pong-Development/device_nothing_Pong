@@ -5,6 +5,10 @@
 
 #include <aidl/android/hardware/vibrator/BnVibrator.h>
 
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+
 namespace aidl {
 namespace android {
 namespace hardware {
@@ -24,8 +28,8 @@ class Vibrator : public BnVibrator {
     ndk::ScopedAStatus getSupportedEffects(std::vector<Effect>* _aidl_return) override;
     ndk::ScopedAStatus setAmplitude(float amplitude) override;
     ndk::ScopedAStatus setExternalControl(bool enabled) override;
-    ndk::ScopedAStatus getCompositionDelayMax(int32_t* maxDelayMs);
-    ndk::ScopedAStatus getCompositionSizeMax(int32_t* maxSize);
+    ndk::ScopedAStatus getCompositionDelayMax(int32_t* maxDelayMs) override;
+    ndk::ScopedAStatus getCompositionSizeMax(int32_t* maxSize) override;
     ndk::ScopedAStatus getSupportedPrimitives(std::vector<CompositePrimitive>* supported) override;
     ndk::ScopedAStatus getPrimitiveDuration(CompositePrimitive primitive,
                                             int32_t* durationMs) override;
@@ -44,6 +48,16 @@ class Vibrator : public BnVibrator {
     ndk::ScopedAStatus getSupportedBraking(std::vector<Braking>* supported) override;
     ndk::ScopedAStatus composePwle(const std::vector<PrimitivePwle>& composite,
                                    const std::shared_ptr<IVibratorCallback>& callback) override;
+
+  private:
+    uint32_t cancelComposition();
+    void playComposition(uint32_t id, std::chrono::steady_clock::time_point deadline,
+                         const std::vector<CompositeEffect>& composite);
+
+    std::mutex mComposeMutex;
+    std::condition_variable mComposeCv;
+    uint32_t mComposeId = 0;
+    std::chrono::steady_clock::time_point mLastStopTime;
 };
 
 }  // namespace vibrator

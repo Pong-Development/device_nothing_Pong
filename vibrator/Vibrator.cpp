@@ -9,6 +9,9 @@
 #include <inttypes.h>
 #include <log/log.h>
 
+#include <algorithm>
+#include <chrono>
+#include <iterator>
 #include <thread>
 
 #include "aac_vibra_function.h"
@@ -22,6 +25,7 @@ enum vibrationMode {
     MODE_TIMEOUT,
     MODE_PREBAKED,
     MODE_STREAM,
+    MODE_COMPOSE,
 };
 
 static vibrationMode sLastMode = MODE_NONE;
@@ -30,6 +34,50 @@ namespace aidl {
 namespace android {
 namespace hardware {
 namespace vibrator {
+
+static constexpr int32_t kComposeDelayMaxMs = 1000;
+static constexpr int32_t kComposeSizeMax = 256;
+static constexpr std::chrono::milliseconds kInterruptProtectTime(30);
+static constexpr float kComposeMinAmplitude = 38.0f;
+static constexpr float kComposeMaxAmplitude = 255.0f;
+static constexpr uint32_t kEnvelopeLen = 12;
+
+struct Primitive {
+    CompositePrimitive id;
+    int32_t durationMs;
+    uint32_t effectId;
+    int32_t strength;
+    int32_t envelope[kEnvelopeLen];
+};
+
+static constexpr Primitive kPrimitives[] = {
+    {CompositePrimitive::NOOP, 0, 0, 0, {}},
+    {CompositePrimitive::CLICK, 18, 0x3007, 100, {}},
+    {CompositePrimitive::THUD, 23, 0x3001, 100, {}},
+    {CompositePrimitive::SPIN, 150, 0, 0, {0, 0, 0, 50, 40, 0, 110, 100, 0, 150, 0, 0}},
+    {CompositePrimitive::QUICK_RISE, 150, 0, 0, {0, 0, 0, 80, 30, 0, 135, 100, 0, 150, 0, 0}},
+    {CompositePrimitive::SLOW_RISE, 500, 0, 0, {0, 0, 0, 300, 30, 0, 480, 100, 0, 500, 0, 0}},
+    {CompositePrimitive::QUICK_FALL, 100, 0, 0, {0, 0, 0, 15, 100, 0, 55, 30, 0, 100, 0, 0}},
+    {CompositePrimitive::LIGHT_TICK, 11, 0x1000, 100, {}},
+    {CompositePrimitive::LOW_TICK, 22, 0x3001, 60, {}},
+};
+
+static const Primitive* findPrimitive(CompositePrimitive id) {
+    auto it = std::find_if(std::begin(kPrimitives), std::end(kPrimitives),
+                           [id](const Primitive& p) { return p.id == id; });
+    return it == std::end(kPrimitives) ? nullptr : it;
+}
+
+static void playPrimitive(const Primitive& primitive, float scale) {
+    aac_vibra_setAmplitude(static_cast<uint8_t>(
+            kComposeMinAmplitude + scale * (kComposeMaxAmplitude - kComposeMinAmplitude)));
+
+    int32_t ret = primitive.effectId
+                          ? aac_vibra_looper_prebaked_effect(primitive.effectId, primitive.strength)
+                          : aac_vibra_looper_envelope(primitive.envelope, kEnvelopeLen, false);
+    if (ret <= 0)
+        ALOGE("AAC primitive %d failed: %d\n", static_cast<int>(primitive.id), ret);
+}
 
 Vibrator::Vibrator() {
     uint32_t deviceType = 0;
@@ -47,13 +95,16 @@ Vibrator::Vibrator() {
 
 ndk::ScopedAStatus Vibrator::getCapabilities(int32_t* _aidl_return) {
     *_aidl_return = IVibrator::CAP_ON_CALLBACK | IVibrator::CAP_PERFORM_CALLBACK |
-                    IVibrator::CAP_AMPLITUDE_CONTROL;
+                    IVibrator::CAP_AMPLITUDE_CONTROL | IVibrator::CAP_COMPOSE_EFFECTS;
 
     return ndk::ScopedAStatus::ok();
 }
 
 ndk::ScopedAStatus Vibrator::off() {
+    cancelComposition();
+
     bool ret = aac_vibra_looper_stopPerformHe();
+    mLastStopTime = std::chrono::steady_clock::now();
 
     if (ret) 
         ALOGW("No HE effects to stop!");
@@ -69,6 +120,11 @@ ndk::ScopedAStatus Vibrator::off() {
 
 ndk::ScopedAStatus Vibrator::on(int32_t timeoutMs,
                                 const std::shared_ptr<IVibratorCallback>& callback) {
+    cancelComposition();
+
+    if (sLastMode == MODE_COMPOSE)
+        aac_vibra_setAmplitude(0xFF);
+
     int32_t ret = aac_vibra_looper_on(timeoutMs);
     if (ret < 0) {
         ALOGE("AAC on failed: %d\n", ret);
@@ -130,9 +186,10 @@ ndk::ScopedAStatus Vibrator::perform(Effect effect, EffectStrength es,
             return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
     }
 
-    if (sLastMode == MODE_STREAM)
-        aac_vibra_setAmplitude(0xFF);
+    cancelComposition();
 
+    if (sLastMode == MODE_STREAM || sLastMode == MODE_COMPOSE)
+        aac_vibra_setAmplitude(0xFF);
 
 #ifdef USE_RICHTAP_EFFECT_REMAP
     auto mappedEffect = mapEffectToPrebakedId(effect);
@@ -190,27 +247,84 @@ ndk::ScopedAStatus Vibrator::setExternalControl(bool enabled __unused) {
     return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
 }
 
-ndk::ScopedAStatus Vibrator::getCompositionDelayMax(int32_t* maxDelayMs __unused) {
-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
-}
-
-ndk::ScopedAStatus Vibrator::getCompositionSizeMax(int32_t* maxSize __unused) {
-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
-}
-
-ndk::ScopedAStatus Vibrator::getSupportedPrimitives(
-    std::vector<CompositePrimitive>* supported __unused) {
+ndk::ScopedAStatus Vibrator::getCompositionDelayMax(int32_t* maxDelayMs) {
+    *maxDelayMs = kComposeDelayMaxMs;
     return ndk::ScopedAStatus::ok();
 }
 
-ndk::ScopedAStatus Vibrator::getPrimitiveDuration(CompositePrimitive primitive __unused,
-                                                  int32_t* durationMs __unused) {
-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+ndk::ScopedAStatus Vibrator::getCompositionSizeMax(int32_t* maxSize) {
+    *maxSize = kComposeSizeMax;
+    return ndk::ScopedAStatus::ok();
 }
 
-ndk::ScopedAStatus Vibrator::compose(const std::vector<CompositeEffect>& composite __unused,
-                                     const std::shared_ptr<IVibratorCallback>& callback __unused) {
-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+ndk::ScopedAStatus Vibrator::getSupportedPrimitives(std::vector<CompositePrimitive>* supported) {
+    supported->clear();
+    for (const auto& primitive : kPrimitives)
+        supported->push_back(primitive.id);
+
+    return ndk::ScopedAStatus::ok();
+}
+
+ndk::ScopedAStatus Vibrator::getPrimitiveDuration(CompositePrimitive id, int32_t* durationMs) {
+    const Primitive* primitive = findPrimitive(id);
+    if (primitive == nullptr)
+        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+
+    *durationMs = primitive->durationMs;
+    return ndk::ScopedAStatus::ok();
+}
+
+uint32_t Vibrator::cancelComposition() {
+    std::lock_guard<std::mutex> lock(mComposeMutex);
+    mComposeCv.notify_all();
+    return ++mComposeId;
+}
+
+void Vibrator::playComposition(uint32_t id, std::chrono::steady_clock::time_point deadline,
+                               const std::vector<CompositeEffect>& composite) {
+    std::unique_lock<std::mutex> lock(mComposeMutex);
+    auto cancelled = [this, id] { return mComposeId != id; };
+
+    for (const auto& effect : composite) {
+        const Primitive& primitive = *findPrimitive(effect.primitive);
+
+        deadline += std::chrono::milliseconds(effect.delayMs);
+        if (mComposeCv.wait_until(lock, deadline, cancelled))
+            return;
+
+        if (primitive.id != CompositePrimitive::NOOP)
+            playPrimitive(primitive, effect.scale);
+
+        deadline += std::chrono::milliseconds(primitive.durationMs);
+    }
+
+    mComposeCv.wait_until(lock, deadline, cancelled);
+}
+
+ndk::ScopedAStatus Vibrator::compose(const std::vector<CompositeEffect>& composite,
+                                     const std::shared_ptr<IVibratorCallback>& callback) {
+    if (composite.size() > kComposeSizeMax)
+        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_ILLEGAL_ARGUMENT));
+
+    for (const auto& effect : composite) {
+        if (effect.delayMs > kComposeDelayMaxMs || effect.scale < 0.0f || effect.scale > 1.0f)
+            return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_ILLEGAL_ARGUMENT));
+
+        if (findPrimitive(effect.primitive) == nullptr)
+            return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+    }
+
+    uint32_t id = cancelComposition();
+    auto start = std::max(std::chrono::steady_clock::now(), mLastStopTime + kInterruptProtectTime);
+    sLastMode = MODE_COMPOSE;
+
+    std::thread([this, id, start, composite, callback] {
+        playComposition(id, start, composite);
+        if (callback != nullptr)
+            callback->onComplete();
+    }).detach();
+
+    return ndk::ScopedAStatus::ok();
 }
 
 ndk::ScopedAStatus Vibrator::getSupportedAlwaysOnEffects(std::vector<Effect>* _aidl_return __unused) {
