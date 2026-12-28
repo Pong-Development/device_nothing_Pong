@@ -7,6 +7,9 @@ audio.sys.routing.latency=0
 audio.timecheck.timeout_duration_ms=8000
 ro.audio.monitorRotation=true
 
+# Bluetooth
+bluetooth.core.le.max_number_of_concurrent_connections=10
+
 # Camera
 
 # GMS
