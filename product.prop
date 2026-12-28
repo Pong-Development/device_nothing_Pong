@@ -1,27 +1,7 @@
 # Audio
 audio.offload.min.duration.secs=30
-audio.sys.mute.latency.factor=2
-audio.sys.noisy.broadcast.delay=500
-audio.sys.offload.pstimeout.secs=3
-audio.sys.routing.latency=0
 audio.timecheck.timeout_duration_ms=8000
 ro.audio.monitorRotation=true
-
-# Camera
-
-# GMS
-ro.opa.eligible_device=true
-
-# Disable Skia tracing by default
-debug.hwui.skia_atrace_enabled=false
-
-# Radio VoNR Calling
-persist.radio.is_vonr_enabled_0=true
-persist.radio.is_vonr_enabled_1=true
-persist.vendor.vonr_setting_support=1
-
-# Game FrameRate
-debug.graphics.game_default_frame_rate.disabled=true
 
 # maintainer
 ro.lunaris.maintainer=GHOST | ゴースト
